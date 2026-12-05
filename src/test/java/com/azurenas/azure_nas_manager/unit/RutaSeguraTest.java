@@ -22,7 +22,7 @@ class RutaSeguraTest {
     void nombreNormal() {
         Path r = RutaSegura.resolver(base, "informe.pdf");
 
-        assertThat(r).startsWith(base.toAbsolutePath().normalize());
+        assertThat(r).startsWithRaw(base.toAbsolutePath().normalize());
         assertThat(r.getFileName().toString()).isEqualTo("informe.pdf");
     }
 
