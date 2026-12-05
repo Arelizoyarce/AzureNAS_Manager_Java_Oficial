@@ -99,8 +99,6 @@ jobs:
           for i in $(seq 1 5); do
             curl -s -o /dev/null http://localhost:8080/
             curl -s -o /dev/null http://localhost:8080/login
-            curl -s -o /dev/null -c /tmp/cj -d "username=qa-usuario@azurenas.test&password=Usuario#2026" http://localhost:8080/login
-            curl -s -o /dev/null -b /tmp/cj http://localhost:8080/dashboard
           done
 
       - name: Postman - pruebas funcionales por servicio (Newman)
@@ -113,13 +111,14 @@ jobs:
             --reporter-junit-export reports/postman/funcional.xml \
             --reporter-htmlextra-export reports/postman/funcional.html
 
-      - name: Postman - pruebas de seguridad (documentan hallazgos, no bloquean)
-        continue-on-error: true
+      # Las observaciones de seguridad ya están corregidas: si alguna vuelve a aparecer, el pipeline falla.
+      - name: Postman - pruebas de seguridad (regresión OWASP)
         run: |
           npx --yes -p newman@6 -p newman-reporter-htmlextra newman run \
             tests/postman/AzureNAS-Seguridad.postman_collection.json \
             -e tests/postman/AzureNAS-Local.postman_environment.json \
-            -r cli,htmlextra \
+            -r cli,junit,htmlextra \
+            --reporter-junit-export reports/postman/seguridad.xml \
             --reporter-htmlextra-export reports/postman/seguridad.html
 
       - name: JMeter - prueba de carga (modo humo)
