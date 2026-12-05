@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "05c44c87-5aa6-487c-b5eb-9ff317860814",
+    "_postman_id": "9ba3f1e2-3b3d-4cce-a78e-d8025c457929",
     "name": "AzureNAS Manager - Pruebas funcionales por servicio",
     "description": "Pruebas de sistema (caja negra) de AzureNAS Manager organizadas por servicio/controlador.\n\nEjecutar EN ORDEN (Runner de Postman o Newman): cada carpeta inicia sesión con el rol que necesita.\nRequiere los usuarios QA de tests/data/seed-qa.sql y elegir el entorno local o render.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -29,7 +29,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -60,8 +61,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"La página contiene \\\"username\\\"\", () => pm.expect(pm.response.text()).to.include(\"username\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const esperado = pm.variables.replaceIn(\"username\");",
+                  "pm.test(\"La página contiene: \" + esperado, () => pm.expect(pm.response.text()).to.include(esperado));",
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -95,7 +98,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /login?error\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login?error\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -144,7 +148,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -198,8 +203,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"La página contiene \\\"Panel de Control del Usuario\\\"\", () => pm.expect(pm.response.text()).to.include(\"Panel de Control del Usuario\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const esperado = pm.variables.replaceIn(\"Panel de Control del Usuario\");",
+                  "pm.test(\"La página contiene: \" + esperado, () => pm.expect(pm.response.text()).to.include(esperado));",
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -233,7 +240,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /dashboard?grupoCreado\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard?grupoCreado\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -283,7 +291,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /transferencias\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/transferencias\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -326,8 +335,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"La página contiene \\\"{{archivo}}\\\"\", () => pm.expect(pm.response.text()).to.include(\"{{archivo}}\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const esperado = pm.variables.replaceIn(\"{{archivo}}\");",
+                  "pm.test(\"La página contiene: \" + esperado, () => pm.expect(pm.response.text()).to.include(esperado));",
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -366,8 +377,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"La página contiene \\\"{{archivo}}\\\"\", () => pm.expect(pm.response.text()).to.include(\"{{archivo}}\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const esperado = pm.variables.replaceIn(\"{{archivo}}\");",
+                  "pm.test(\"La página contiene: \" + esperado, () => pm.expect(pm.response.text()).to.include(esperado));",
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -401,7 +414,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /explorador\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/explorador\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -446,7 +460,8 @@
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"Se descarga como adjunto\", () => pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"));",
                   "pm.test(\"Contenido correcto\", () => pm.expect(pm.response.text()).to.include(\"AzureNAS\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -486,7 +501,8 @@
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"Se muestra inline\", () => pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"inline\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -535,8 +551,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"La página contiene \\\"{{archivo}}\\\"\", () => pm.expect(pm.response.text()).to.include(\"{{archivo}}\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const esperado = pm.variables.replaceIn(\"{{archivo}}\");",
+                  "pm.test(\"La página contiene: \" + esperado, () => pm.expect(pm.response.text()).to.include(esperado));",
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -580,7 +598,8 @@
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"No muestra el archivo de prueba\", () => pm.expect(pm.response.text()).to.not.include(pm.collectionVariables.get(\"archivo\") + \"</td>\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -626,7 +645,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -676,7 +696,8 @@
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"Contenido correcto\", () => pm.expect(pm.response.text()).to.include(\"AzureNAS\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -721,7 +742,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -771,7 +793,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -821,7 +844,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -871,7 +895,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /explorador\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/explorador\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -915,7 +940,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /login?logout\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login?logout\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -955,7 +981,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1003,8 +1030,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"La página contiene \\\"Usuarios Totales\\\"\", () => pm.expect(pm.response.text()).to.include(\"Usuarios Totales\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const esperado = pm.variables.replaceIn(\"Usuarios Totales\");",
+                  "pm.test(\"La página contiene: \" + esperado, () => pm.expect(pm.response.text()).to.include(esperado));",
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1037,8 +1066,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"La página contiene \\\"Auditoría\\\"\", () => pm.expect(pm.response.text()).to.include(\"Auditoría\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const esperado = pm.variables.replaceIn(\"Auditoría\");",
+                  "pm.test(\"La página contiene: \" + esperado, () => pm.expect(pm.response.text()).to.include(esperado));",
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1072,7 +1103,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /admin?exito\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/admin?exito\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1127,7 +1159,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /admin?grupoCreado\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/admin?grupoCreado\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1177,7 +1210,8 @@
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
                   "pm.test(\"Devuelve un .xlsx\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheetml\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1211,8 +1245,10 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
-                  "pm.test(\"La página contiene \\\"AzCopy\\\"\", () => pm.expect(pm.response.text()).to.include(\"AzCopy\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const esperado = pm.variables.replaceIn(\"AzCopy\");",
+                  "pm.test(\"La página contiene: \" + esperado, () => pm.expect(pm.response.text()).to.include(esperado));",
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1257,7 +1293,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /login?logout\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login?logout\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1297,7 +1334,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /login\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1331,7 +1369,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1379,7 +1418,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1412,7 +1452,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1446,7 +1487,8 @@
                 "type": "text/javascript",
                 "exec": [
                   "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }
@@ -1480,7 +1522,8 @@
                 "exec": [
                   "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
                   "pm.test(\"Redirige a /login?logout\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login?logout\"));",
-                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
                 ]
               }
             }

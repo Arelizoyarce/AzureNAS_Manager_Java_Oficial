@@ -1,6 +1,6 @@
 {
   "info": {
-    "_postman_id": "3135702d-f93f-4701-a283-971dc6aa71cf",
+    "_postman_id": "236306dd-bfee-4f43-8bb1-926ac518c86c",
     "name": "AzureNAS Manager - Pruebas de seguridad (hallazgos)",
     "description": "Pruebas de seguridad manuales que complementan el escaneo de OWASP ZAP.\n\nCada request describe el comportamiento SEGURO esperado. Mientras la vulnerabilidad exista, el test FALLA: así se documenta el hallazgo (antes) y se verifica la corrección (después).\n\nNo ejecutar contra sistemas sin autorización.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
@@ -26,7 +26,8 @@
             "exec": [
               "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
               "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
-              "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
             ]
           }
         }
@@ -78,7 +79,8 @@
               "  pm.expect(t).to.not.include(\"<project\");",
               "  pm.expect(t).to.not.include(\"root:x:0:0\");",
               "});",
-              "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
             ]
           }
         }
@@ -117,7 +119,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"Debe rechazar la subida con un mensaje de error\", () => pm.expect(pm.response.code).to.not.eql(302));",
-              "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
             ]
           }
         }
@@ -168,7 +171,8 @@
               "pm.test(\"Un usuario que no es miembro no debe poder descargar (403/404 o vacío)\", () => {",
               "  pm.expect(pm.response.code === 403 || pm.response.code === 404 || pm.response.text().length === 0).to.be.true;",
               "});",
-              "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
             ]
           }
         }
@@ -212,7 +216,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"Un archivo inexistente debe responder 404\", () => pm.response.to.have.status(404));",
-              "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
             ]
           }
         }
@@ -251,7 +256,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"Un POST sin token CSRF debe ser rechazado (403)\", () => pm.response.to.have.status(403));",
-              "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
             ]
           }
         }
@@ -296,7 +302,8 @@
               "pm.test(\"X-Content-Type-Options: nosniff\", () => pm.expect(pm.response.headers.get(\"X-Content-Type-Options\")).to.eql(\"nosniff\"));",
               "pm.test(\"X-Frame-Options presente\", () => pm.expect(pm.response.headers.has(\"X-Frame-Options\")).to.be.true);",
               "pm.test(\"Content-Security-Policy presente\", () => pm.expect(pm.response.headers.has(\"Content-Security-Policy\")).to.be.true);",
-              "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
             ]
           }
         }
@@ -329,7 +336,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"El payload ' OR '1'='1 no debe autenticar\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login?error\"));",
-              "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
             ]
           }
         }
@@ -377,7 +385,8 @@
             "type": "text/javascript",
             "exec": [
               "pm.test(\"El script debe salir escapado\", () => pm.expect(pm.response.text()).to.not.include(\"<script>alert(1)</script>\"));",
-              "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
             ]
           }
         }

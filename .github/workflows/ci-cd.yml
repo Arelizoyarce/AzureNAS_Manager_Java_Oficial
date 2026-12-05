@@ -20,7 +20,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -70,7 +70,7 @@ jobs:
       JMETER_VERSION: "5.6.3"
     steps:
       - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: "17"
@@ -93,6 +93,15 @@ jobs:
             sleep 2
           done
           echo "La app no levantó"; cat app.log; exit 1
+
+      - name: Calentar la aplicación (evita medir el arranque en frío)
+        run: |
+          for i in $(seq 1 5); do
+            curl -s -o /dev/null http://localhost:8080/
+            curl -s -o /dev/null http://localhost:8080/login
+            curl -s -o /dev/null -c /tmp/cj -d "username=qa-usuario@azurenas.test&password=Usuario#2026" http://localhost:8080/login
+            curl -s -o /dev/null -b /tmp/cj http://localhost:8080/dashboard
+          done
 
       - name: Postman - pruebas funcionales por servicio (Newman)
         run: |
