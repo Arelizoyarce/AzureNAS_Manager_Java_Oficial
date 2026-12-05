@@ -88,7 +88,7 @@
                                     <a th:href="@{/descargar-archivo(nombre=${archivo})}" class="btn btn-sm btn-outline-primary" title="Descargar"><i class="fas fa-download"></i></a>
                                     
                                     <!-- SELECTOR DE TRANSFERENCIA AVANZADO (Grupos y Usuarios) -->
-                                    <form action="/transferir-archivo" method="POST" class="d-flex">
+                                    <form th:action="@{/transferir-archivo}" method="POST" class="d-flex">
                                         <input type="hidden" name="archivo" th:value="${archivo}">
                                         <select name="destino" class="form-select form-select-sm me-1" style="width: 170px;" required>
                                             <option value="" disabled selected>Enviar a...</option>
@@ -105,7 +105,7 @@
                                     </form>
 
                                     <!-- BOTON ELIMINAR -->
-                                    <form action="/eliminar-archivo" method="POST" onsubmit="return confirm('¿Eliminar este archivo?');">
+                                    <form th:action="@{/eliminar-archivo}" method="POST" onsubmit="return confirm('¿Eliminar este archivo?');">
                                         <input type="hidden" name="archivo" th:value="${archivo}">
                                         <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fas fa-trash"></i></button>
                                     </form>

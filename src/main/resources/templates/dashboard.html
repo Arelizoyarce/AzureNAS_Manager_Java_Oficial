@@ -56,7 +56,7 @@
                 </div>
                 <div class="card-custom">
                     <h5 class="fw-bold mb-3"><i class="fas fa-users text-success"></i> Crear Grupo de Trabajo</h5>
-                    <form action="/crear-grupo-usuario" method="POST">
+                    <form th:action="@{/crear-grupo-usuario}" method="POST">
                         <input type="text" name="nombreGrupo" class="form-control mb-2" placeholder="Nombre del grupo" required>
                         <label class="fw-bold small text-muted">Invitar a (Opcional):</label>
                         <select name="usuariosIds" class="form-select mb-3" multiple style="height: 80px;">
@@ -91,7 +91,7 @@
                                             
                                             <!-- SOLO EL CREADOR O EL ADMIN PUEDEN VER EL BOTÓN DE QUITAR -->
                                             <form th:if="${(g.creador != null && usuarioLogueado.id_usuario == g.creador.id_usuario) || (usuarioLogueado.rol != null && usuarioLogueado.rol.nombre == 'ADMINISTRADOR')}" 
-                                                  action="/grupo/quitar-miembro" method="POST" class="m-0">
+                                                  th:action="@{/grupo/quitar-miembro}" method="POST" class="m-0">
                                                 <input type="hidden" name="grupoId" th:value="${g.id_grupo}">
                                                 <input type="hidden" name="usuarioId" th:value="${m.id_usuario}">
                                                 <button type="submit" class="btn btn-sm text-danger p-0" title="Quitar"><i class="fas fa-user-minus"></i></button>
@@ -101,7 +101,7 @@
 
                                     <!-- SOLO EL CREADOR O EL ADMIN PUEDEN AÑADIR MIEMBROS -->
                                     <form th:if="${(g.creador != null && usuarioLogueado.id_usuario == g.creador.id_usuario) || (usuarioLogueado.rol != null && usuarioLogueado.rol.nombre == 'ADMINISTRADOR')}" 
-                                          action="/grupo/agregar-miembro" method="POST" class="d-flex mb-4">
+                                          th:action="@{/grupo/agregar-miembro}" method="POST" class="d-flex mb-4">
                                         <input type="hidden" name="grupoId" th:value="${g.id_grupo}">
                                         <select name="usuarioId" class="form-select form-select-sm me-2" required>
                                             <option value="" disabled selected>Añadir miembro...</option>
@@ -125,7 +125,7 @@
                                                 
                                                 <!-- SOLO EL CREADOR O ADMIN PUEDEN ELIMINAR ARCHIVOS -->
                                                 <form th:if="${(g.creador != null && usuarioLogueado.id_usuario == g.creador.id_usuario) || (usuarioLogueado.rol != null && usuarioLogueado.rol.nombre == 'ADMINISTRADOR')}" 
-                                                      action="/grupo/eliminar-archivo" method="POST" class="m-0" onsubmit="return confirm('¿Eliminar?');">
+                                                      th:action="@{/grupo/eliminar-archivo}" method="POST" class="m-0" onsubmit="return confirm('¿Eliminar?');">
                                                     <input type="hidden" name="grupoId" th:value="${g.id_grupo}">
                                                     <input type="hidden" name="nombre" th:value="${file}">
                                                     <button type="submit" class="btn btn-sm btn-outline-danger" title="Eliminar"><i class="fas fa-trash"></i></button>
@@ -136,7 +136,7 @@
                                     </ul>
 
                                     <!-- TODOS PUEDEN SUBIR ARCHIVOS -->
-                                    <form action="/grupo/subir-archivo" method="POST" enctype="multipart/form-data" class="d-flex">
+                                    <form th:action="@{/grupo/subir-archivo}" method="POST" enctype="multipart/form-data" class="d-flex">
                                         <input type="hidden" name="grupoId" th:value="${g.id_grupo}">
                                         <input type="file" name="archivo" class="form-control form-control-sm me-2" required>
                                         <button type="submit" class="btn btn-sm btn-success"><i class="fas fa-upload"></i> Subir</button>
