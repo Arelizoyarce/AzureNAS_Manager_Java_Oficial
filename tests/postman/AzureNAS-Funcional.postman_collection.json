@@ -1,0 +1,1510 @@
+{
+  "info": {
+    "_postman_id": "05c44c87-5aa6-487c-b5eb-9ff317860814",
+    "name": "AzureNAS Manager - Pruebas funcionales por servicio",
+    "description": "Pruebas de sistema (caja negra) de AzureNAS Manager organizadas por servicio/controlador.\n\nEjecutar EN ORDEN (Runner de Postman o Newman): cada carpeta inicia sesión con el rol que necesita.\nRequiere los usuarios QA de tests/data/seed-qa.sql y elegir el entorno local o render.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    {
+      "key": "maxMs",
+      "value": "2000"
+    },
+    {
+      "key": "archivo",
+      "value": "prueba-postman.txt"
+    }
+  ],
+  "item": [
+    {
+      "name": "01 - Autenticación (SecurityConfig / HomeController)",
+      "description": "Login, errores de login y páginas públicas.",
+      "item": [
+        {
+          "name": "Página de inicio pública",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": []
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Página de login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La página contiene \\\"username\\\"\", () => pm.expect(pm.response.text()).to.include(\"username\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Login con contraseña incorrecta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /login?error\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login?error\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Login por formulario (Spring Security). Postman guarda la cookie JSESSIONID para las siguientes peticiones.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "clave-incorrecta",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Login usuario QA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Login por formulario (Spring Security). Postman guarda la cookie JSESSIONID para las siguientes peticiones.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "02 - Dashboard (HomeController)",
+      "description": "Panel principal y creación de grupos por un usuario.",
+      "item": [
+        {
+          "name": "Ver dashboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La página contiene \\\"Panel de Control del Usuario\\\"\", () => pm.expect(pm.response.text()).to.include(\"Panel de Control del Usuario\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear grupo desde el dashboard",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /dashboard?grupoCreado\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard?grupoCreado\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/crear-grupo-usuario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "crear-grupo-usuario"
+              ]
+            },
+            "description": "El nombre del grupo es único en la BD, por eso se usa {{$timestamp}}.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "nombreGrupo",
+                  "value": "QA-Postman-{{$timestamp}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "03 - Transferencias (subir archivos)",
+      "description": "Subida de archivos a la carpeta personal.",
+      "item": [
+        {
+          "name": "Subir archivo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /transferencias\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/transferencias\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/subir-archivo-real",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "subir-archivo-real"
+              ]
+            },
+            "description": "En Postman de escritorio, si el archivo no se encuentra, selecciónalo manualmente desde tests/postman/fixtures/.",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "archivo",
+                  "type": "file",
+                  "src": "tests/postman/fixtures/prueba-postman.txt"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Ver transferencias",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La página contiene \\\"{{archivo}}\\\"\", () => pm.expect(pm.response.text()).to.include(\"{{archivo}}\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/transferencias",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "transferencias"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "04 - Explorador (listar, descargar, carpetas)",
+      "description": "Explorador de archivos del usuario.",
+      "item": [
+        {
+          "name": "Ver explorador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La página contiene \\\"{{archivo}}\\\"\", () => pm.expect(pm.response.text()).to.include(\"{{archivo}}\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/explorador",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "explorador"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear carpeta",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /explorador\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/explorador\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/crear-carpeta",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "crear-carpeta"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "nombreCarpeta",
+                  "value": "carpeta-postman",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Descargar archivo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Se descarga como adjunto\", () => pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"attachment\"));",
+                  "pm.test(\"Contenido correcto\", () => pm.expect(pm.response.text()).to.include(\"AzureNAS\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/descargar-archivo?nombre={{archivo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "descargar-archivo"
+              ],
+              "query": [
+                {
+                  "key": "nombre",
+                  "value": "{{archivo}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Vista previa de archivo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Se muestra inline\", () => pm.expect(pm.response.headers.get(\"Content-Disposition\")).to.include(\"inline\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/descargar-archivo?nombre={{archivo}}&preview=true",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "descargar-archivo"
+              ],
+              "query": [
+                {
+                  "key": "nombre",
+                  "value": "{{archivo}}"
+                },
+                {
+                  "key": "preview",
+                  "value": "true"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "05 - Búsqueda",
+      "description": "Búsqueda de archivos por nombre y extensión.",
+      "item": [
+        {
+          "name": "Buscar archivo existente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La página contiene \\\"{{archivo}}\\\"\", () => pm.expect(pm.response.text()).to.include(\"{{archivo}}\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/busqueda?q=prueba&ext=.txt",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "busqueda"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "prueba"
+                },
+                {
+                  "key": "ext",
+                  "value": ".txt"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Buscar archivo inexistente",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"No muestra el archivo de prueba\", () => pm.expect(pm.response.text()).to.not.include(pm.collectionVariables.get(\"archivo\") + \"</td>\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/busqueda?q=zzz-no-existe",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "busqueda"
+              ],
+              "query": [
+                {
+                  "key": "q",
+                  "value": "zzz-no-existe"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "06 - Grupos (archivos y miembros)",
+      "description": "Operaciones sobre el grupo QA (creado por el usuario QA en seed-qa.sql).",
+      "item": [
+        {
+          "name": "Subir archivo al grupo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grupo/subir-archivo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grupo",
+                "subir-archivo"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "formdata",
+              "formdata": [
+                {
+                  "key": "archivo",
+                  "type": "file",
+                  "src": "tests/postman/fixtures/prueba-postman.txt"
+                },
+                {
+                  "key": "grupoId",
+                  "value": "{{grupoQaId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Descargar archivo del grupo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Contenido correcto\", () => pm.expect(pm.response.text()).to.include(\"AzureNAS\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grupo/descargar-archivo?grupoId={{grupoQaId}}&nombre={{archivo}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grupo",
+                "descargar-archivo"
+              ],
+              "query": [
+                {
+                  "key": "grupoId",
+                  "value": "{{grupoQaId}}"
+                },
+                {
+                  "key": "nombre",
+                  "value": "{{archivo}}"
+                }
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Agregar miembro (admin QA) al grupo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grupo/agregar-miembro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grupo",
+                "agregar-miembro"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grupoId",
+                  "value": "{{grupoQaId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "usuarioId",
+                  "value": "{{adminId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Quitar miembro del grupo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grupo/quitar-miembro",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grupo",
+                "quitar-miembro"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grupoId",
+                  "value": "{{grupoQaId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "usuarioId",
+                  "value": "{{adminId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar archivo del grupo",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/grupo/eliminar-archivo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "grupo",
+                "eliminar-archivo"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "grupoId",
+                  "value": "{{grupoQaId}}",
+                  "type": "text"
+                },
+                {
+                  "key": "nombre",
+                  "value": "{{archivo}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Eliminar archivo personal",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /explorador\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/explorador\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/eliminar-archivo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "eliminar-archivo"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "archivo",
+                  "value": "{{archivo}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cerrar sesión de usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /login?logout\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login?logout\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "07 - Administración (AdminController)",
+      "description": "Funciones exclusivas del rol ADMINISTRADOR.",
+      "item": [
+        {
+          "name": "Login administrador QA",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Login por formulario (Spring Security). Postman guarda la cookie JSESSIONID para las siguientes peticiones.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{adminEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{adminPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Panel de administración",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La página contiene \\\"Usuarios Totales\\\"\", () => pm.expect(pm.response.text()).to.include(\"Usuarios Totales\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Ver auditoría",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La página contiene \\\"Auditoría\\\"\", () => pm.expect(pm.response.text()).to.include(\"Auditoría\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auditoria",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auditoria"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Crear usuario",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /admin?exito\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/admin?exito\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/crear-usuario",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "crear-usuario"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "nombres",
+                  "value": "Postman",
+                  "type": "text"
+                },
+                {
+                  "key": "correo",
+                  "value": "postman.{{$timestamp}}@azurenas.test",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "Postman#2026",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Crear grupo (admin)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /admin?grupoCreado\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/admin?grupoCreado\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/crear-grupo",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "crear-grupo"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "nombreGrupo",
+                  "value": "Admin-Postman-{{$timestamp}}",
+                  "type": "text"
+                },
+                {
+                  "key": "usuariosIds",
+                  "value": "{{usuarioId}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Exportar auditoría a Excel",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Devuelve un .xlsx\", () => pm.expect(pm.response.headers.get(\"Content-Type\")).to.include(\"spreadsheetml\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/exportar-auditoria",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "exportar-auditoria"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Consola PowerShell (AzCopy)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La página contiene \\\"AzCopy\\\"\", () => pm.expect(pm.response.text()).to.include(\"AzCopy\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/powershell",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "powershell"
+              ]
+            },
+            "description": "",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "comando",
+                  "value": "azcopy copy ./nas https://cuenta.blob.core.windows.net/backup",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "Cerrar sesión de administrador",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /login?logout\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login?logout\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    },
+    {
+      "name": "08 - Control de acceso (casos negativos)",
+      "description": "Verifica que la seguridad por roles funciona.",
+      "item": [
+        {
+          "name": "Dashboard sin sesión redirige al login",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /login\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/dashboard",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "dashboard"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Login usuario QA (para probar permisos)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "POST",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": "Login por formulario (Spring Security). Postman guarda la cookie JSESSIONID para las siguientes peticiones.",
+            "body": {
+              "mode": "urlencoded",
+              "urlencoded": [
+                {
+                  "key": "username",
+                  "value": "{{userEmail}}",
+                  "type": "text"
+                },
+                {
+                  "key": "password",
+                  "value": "{{userPassword}}",
+                  "type": "text"
+                }
+              ]
+            }
+          },
+          "response": []
+        },
+        {
+          "name": "USUARIO no puede entrar a /admin (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "USUARIO no puede exportar auditoría (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/admin/exportar-auditoria",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "admin",
+                "exportar-auditoria"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "USUARIO no puede ver /auditoria (403)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 403\", () => pm.response.to.have.status(403));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/auditoria",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "auditoria"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
+          "name": "Cerrar sesión",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+                  "pm.test(\"Redirige a /login?logout\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login?logout\"));",
+                  "pm.test(\"Responde en menos de {{maxMs}} ms\", () => pm.expect(pm.response.responseTime).to.be.below(Number(pm.environment.get(\"maxMs\") || pm.collectionVariables.get(\"maxMs\") || 2000)));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "logout"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        }
+      ]
+    }
+  ]
+}

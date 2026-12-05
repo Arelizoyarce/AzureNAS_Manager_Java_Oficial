@@ -1,0 +1,9 @@
+target/
+uploads/
+reports/
+.git/
+.github/
+.idea/
+.vscode/
+tests/
+*.md

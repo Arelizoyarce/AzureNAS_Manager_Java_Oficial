@@ -1,4 +1,4 @@
-package com.azurenas.azure_nas_manager;
+package com.azurenas.azure_nas_manager.unit;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
