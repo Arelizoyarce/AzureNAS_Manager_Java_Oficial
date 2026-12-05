@@ -38,7 +38,7 @@
         <div class="card p-4 mb-4 bg-dark text-white shadow-sm">
             <h5 class="fw-bold"><i class="fas fa-terminal"></i> Consola Azure PowerShell (AzCopy)</h5>
             <p class="small text-muted mb-2">Ejecuta comandos de migración masiva como Administrador.</p>
-            <form action="/admin/powershell" method="POST">
+            <form th:action="@{/admin/powershell}" method="POST">
                 <div class="input-group mb-2">
                     <span class="input-group-text bg-black text-success border-secondary">PS ></span>
                     <input type="text" name="comando" class="form-control bg-black text-success border-secondary" placeholder="azcopy copy 'C:\NAS' 'https://stgnascorp01.blob.core.windows.net/' --recursive" required>
@@ -59,7 +59,7 @@
             <div class="col-md-7">
                 <div class="card p-4 mb-3">
                     <h5 class="fw-bold"><i class="fas fa-user-plus text-primary"></i> Crear Usuario</h5>
-                    <form action="/admin/crear-usuario" method="POST" class="row g-2">
+                    <form th:action="@{/admin/crear-usuario}" method="POST" class="row g-2">
                         <div class="col-md-4"><input type="text" name="nombres" class="form-control" placeholder="Nombres" required></div>
                         <div class="col-md-3"><input type="email" name="correo" class="form-control" placeholder="Correo" required></div>
                         <div class="col-md-3"><input type="password" name="password" class="form-control" placeholder="Contraseña" required></div>
@@ -69,7 +69,7 @@
                 
                 <div class="card p-4">
                     <h5 class="fw-bold"><i class="fas fa-users text-success"></i> Crear Grupo</h5>
-                    <form action="/admin/crear-grupo" method="POST" class="row g-2">
+                    <form th:action="@{/admin/crear-grupo}" method="POST" class="row g-2">
                         <div class="col-md-5"><input type="text" name="nombreGrupo" class="form-control" placeholder="Nombre del grupo" required></div>
                         <div class="col-md-5">
                             <select name="usuariosIds" class="form-select" multiple style="height: 38px;">

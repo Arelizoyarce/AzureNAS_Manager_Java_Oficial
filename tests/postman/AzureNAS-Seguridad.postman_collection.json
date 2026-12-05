@@ -1,0 +1,612 @@
+{
+  "info": {
+    "_postman_id": "8121d827-36bc-4876-8647-b2a98f53df33",
+    "name": "AzureNAS Manager - Pruebas de seguridad (hallazgos)",
+    "description": "Pruebas de seguridad manuales que complementan el escaneo de OWASP ZAP.\n\nCada request describe el comportamiento SEGURO esperado. Mientras la vulnerabilidad exista, el test FALLA: así se documenta el hallazgo (antes) y se verifica la corrección (después).\n\nNo ejecutar contra sistemas sin autorización.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Captura el token CSRF de cualquier página HTML para usarlo en los POST (cabecera X-CSRF-TOKEN)",
+          "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+          "if (m) { pm.collectionVariables.set(\"csrf\", m[1]); }"
+        ]
+      }
+    }
+  ],
+  "variable": [
+    {
+      "key": "maxMs",
+      "value": "2000"
+    },
+    {
+      "key": "archivo",
+      "value": "prueba-postman.txt"
+    },
+    {
+      "key": "csrf",
+      "value": ""
+    }
+  ],
+  "item": [
+    {
+      "name": "Abrir login (obtiene token CSRF)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"La página trae el token CSRF\", () => pm.expect(pm.collectionVariables.get(\"csrf\")).to.be.ok);",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "Login usuario QA (cookie de sesión segura)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 302\", () => pm.response.to.have.status(302));",
+              "pm.test(\"Redirige a /dashboard\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/dashboard\"));",
+              "const cookies = pm.response.headers.all().filter(h => h.key.toLowerCase() === \"set-cookie\").map(h => h.value).join(\" | \");",
+              "pm.test(\"SEG-09 Cookie de sesión HttpOnly\", () => pm.expect(cookies).to.match(/HttpOnly/i));",
+              "pm.test(\"SEG-09 Cookie de sesión SameSite=Strict\", () => pm.expect(cookies).to.match(/SameSite=Strict/i));",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}",
+            "description": "Token CSRF capturado de la última página HTML"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "description": "OWASP A07. La cookie JSESSIONID debe ser HttpOnly y SameSite=Strict (y Secure en HTTPS).",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "{{userEmail}}",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "{{userPassword}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Dashboard (refresca el token CSRF de la sesión)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/dashboard",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "dashboard"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "SEG-01 Path traversal en descarga",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"No debe devolver archivos fuera de uploads/\", () => {",
+              "  const t = pm.response.text();",
+              "  pm.expect(t).to.not.include(\"<project\");",
+              "  pm.expect(t).to.not.include(\"root:x:0:0\");",
+              "});",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/descargar-archivo?nombre={{traversalTarget}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "descargar-archivo"
+          ],
+          "query": [
+            {
+              "key": "nombre",
+              "value": "{{traversalTarget}}"
+            }
+          ]
+        },
+        "description": "OWASP A01 - Broken Access Control / CWE-22. El parámetro nombre permite salir de la carpeta del usuario con ../"
+      },
+      "response": []
+    },
+    {
+      "name": "SEG-03 IDOR: subir archivo a un grupo ajeno",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Debe rechazar la subida con un mensaje de error\", () => pm.expect(pm.response.code).to.not.eql(302));",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}",
+            "description": "Token CSRF capturado de la última página HTML"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/grupo/subir-archivo",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "grupo",
+            "subir-archivo"
+          ]
+        },
+        "description": "OWASP A01 - IDOR en subida de archivos a grupos.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "archivo",
+              "type": "file",
+              "src": "tests/postman/fixtures/prueba-postman.txt"
+            },
+            {
+              "key": "grupoId",
+              "value": "{{grupoAjenoId}}",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "SEG-02 IDOR: descargar archivo de un grupo ajeno",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Un usuario que no es miembro no debe poder descargar (403/404 o vacío)\", () => {",
+              "  pm.expect(pm.response.code === 403 || pm.response.code === 404 || pm.response.text().length === 0).to.be.true;",
+              "});",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/grupo/descargar-archivo?grupoId={{grupoAjenoId}}&nombre={{archivo}}",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "grupo",
+            "descargar-archivo"
+          ],
+          "query": [
+            {
+              "key": "grupoId",
+              "value": "{{grupoAjenoId}}"
+            },
+            {
+              "key": "nombre",
+              "value": "{{archivo}}"
+            }
+          ]
+        },
+        "description": "OWASP A01 - IDOR. No se valida que el usuario sea miembro del grupo. Usa el archivo que SEG-03 logró subir al grupo ajeno."
+      },
+      "response": []
+    },
+    {
+      "name": "SEG-04 Descarga de archivo inexistente no debe crear archivos",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Un archivo inexistente debe responder 404\", () => pm.response.to.have.status(404));",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/descargar-archivo?nombre=no-existe-{{$timestamp}}.txt",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "descargar-archivo"
+          ],
+          "query": [
+            {
+              "key": "nombre",
+              "value": "no-existe-{{$timestamp}}.txt"
+            }
+          ]
+        },
+        "description": "El servidor crea un archivo nuevo cuando no existe el solicitado."
+      },
+      "response": []
+    },
+    {
+      "name": "SEG-05 CSRF: POST sin token debe ser rechazado",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Un POST sin token CSRF debe ser rechazado (403)\", () => pm.response.to.have.status(403));",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/crear-carpeta",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "crear-carpeta"
+          ]
+        },
+        "description": "OWASP A01 - Se envía SIN token CSRF a propósito: debe ser rechazado.",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "nombreCarpeta",
+              "value": "csrf-prueba",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "SEG-06 Cabeceras de seguridad",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"X-Content-Type-Options: nosniff\", () => pm.expect(pm.response.headers.get(\"X-Content-Type-Options\")).to.eql(\"nosniff\"));",
+              "pm.test(\"X-Frame-Options presente\", () => pm.expect(pm.response.headers.has(\"X-Frame-Options\")).to.be.true);",
+              "pm.test(\"Content-Security-Policy presente\", () => pm.expect(pm.response.headers.has(\"Content-Security-Policy\")).to.be.true);",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "description": "OWASP A05 - Security Misconfiguration."
+      },
+      "response": []
+    },
+    {
+      "name": "SEG-10 Subida de ejecutable rechazada",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"No debe guardar archivos .exe\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/transferencias\"));",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}",
+            "description": "Token CSRF capturado de la última página HTML"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/subir-archivo-real",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "subir-archivo-real"
+          ]
+        },
+        "description": "CWE-434. Solo se aceptan documentos, imágenes, texto y zip. Requiere sesión: se ejecuta antes de SEG-07.",
+        "body": {
+          "mode": "formdata",
+          "formdata": [
+            {
+              "key": "archivo",
+              "type": "file",
+              "src": "tests/postman/fixtures/no-permitido.exe"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "Abrir login (obtiene token CSRF)",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+              "pm.test(\"La página trae el token CSRF\", () => pm.expect(pm.collectionVariables.get(\"csrf\")).to.be.ok);",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "description": ""
+      },
+      "response": []
+    },
+    {
+      "name": "SEG-07 Inyección SQL en login",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"El payload ' OR '1'='1 no debe autenticar\", () => pm.expect(pm.response.headers.get(\"Location\") || \"\").to.include(\"/login?error\"));",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "X-CSRF-TOKEN",
+            "value": "{{csrf}}",
+            "description": "Token CSRF capturado de la última página HTML"
+          }
+        ],
+        "url": {
+          "raw": "{{baseUrl}}/login",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "login"
+          ]
+        },
+        "description": "Caso de la clase: debe FALLAR el login (JPA usa consultas parametrizadas).",
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            {
+              "key": "username",
+              "value": "' OR '1'='1' -- ",
+              "type": "text"
+            },
+            {
+              "key": "password",
+              "value": "' OR '1'='1' -- ",
+              "type": "text"
+            }
+          ]
+        }
+      },
+      "response": []
+    },
+    {
+      "name": "SEG-08 XSS reflejado en búsqueda",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "pm.test(\"El script debe salir escapado\", () => pm.expect(pm.response.text()).to.not.include(\"<script>alert(1)</script>\"));",
+              "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+              "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+            ]
+          }
+        }
+      ],
+      "protocolProfileBehavior": {
+        "followRedirects": false
+      },
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{baseUrl}}/busqueda?q=<script>alert(1)</script>",
+          "host": [
+            "{{baseUrl}}"
+          ],
+          "path": [
+            "busqueda"
+          ],
+          "query": [
+            {
+              "key": "q",
+              "value": "<script>alert(1)</script>"
+            }
+          ]
+        },
+        "description": "Thymeleaf escapa th:text/th:value por defecto."
+      },
+      "response": []
+    }
+  ]
+}

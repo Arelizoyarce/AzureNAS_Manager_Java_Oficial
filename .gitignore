@@ -31,3 +31,10 @@ build/
 
 ### VS Code ###
 .vscode/
+
+### Pruebas y archivos subidos ###
+# Los archivos que ya estaban versionados en uploads/ no se borran del repo,
+# pero los nuevos (por ejemplo, los que crean las pruebas) ya no se suben.
+uploads/
+reports/
+*.jtl

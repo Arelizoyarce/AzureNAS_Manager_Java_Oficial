@@ -1,0 +1,31 @@
+# Levanta la app + MySQL con los datos del proyecto y los usuarios QA.
+#   docker compose up --build      ->  http://localhost:8080
+# Útil para correr Postman, JMeter y OWASP ZAP sin instalar XAMPP.
+services:
+  db:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: azure_nas_manager
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./azure_nas_manager.sql:/docker-entrypoint-initdb.d/01-esquema.sql:ro
+      - ./tests/data/seed-qa.sql:/docker-entrypoint-initdb.d/02-usuarios-qa.sql:ro
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-proot"]
+      interval: 5s
+      retries: 20
+
+  app:
+    build: .
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      DB_URL: jdbc:mysql://db:3306/azure_nas_manager?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC
+      DB_USERNAME: root
+      DB_PASSWORD: root
+      SHOW_SQL: "false"
+    ports:
+      - "8080:8080"
