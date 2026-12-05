@@ -1,0 +1,21 @@
+# Blueprint de Render (https://render.com) para publicar AzureNAS Manager.
+# Render -> New -> Blueprint -> elegir este repositorio.
+# La base MySQL va aparte (por ejemplo Aiven for MySQL, plan gratuito): ver TESTING.md.
+services:
+  - type: web
+    name: azurenas-manager
+    runtime: docker
+    plan: free
+    dockerfilePath: ./Dockerfile
+    healthCheckPath: /login
+    # El despliegue lo dispara el pipeline de GitHub Actions SOLO si pasan las pruebas.
+    autoDeploy: false
+    envVars:
+      - key: DB_URL
+        sync: false
+      - key: DB_USERNAME
+        sync: false
+      - key: DB_PASSWORD
+        sync: false
+      - key: SHOW_SQL
+        value: "false"
