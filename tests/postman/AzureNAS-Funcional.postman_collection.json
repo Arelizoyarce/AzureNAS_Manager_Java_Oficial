@@ -1,10 +1,23 @@
 {
   "info": {
-    "_postman_id": "9ba3f1e2-3b3d-4cce-a78e-d8025c457929",
+    "_postman_id": "261e63c4-148e-4eee-ba58-f4a72102c894",
     "name": "AzureNAS Manager - Pruebas funcionales por servicio",
     "description": "Pruebas de sistema (caja negra) de AzureNAS Manager organizadas por servicio/controlador.\n\nEjecutar EN ORDEN (Runner de Postman o Newman): cada carpeta inicia sesión con el rol que necesita.\nRequiere los usuarios QA de tests/data/seed-qa.sql y elegir el entorno local o render.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
+  "event": [
+    {
+      "listen": "test",
+      "script": {
+        "type": "text/javascript",
+        "exec": [
+          "// Captura el token CSRF de cualquier página HTML para usarlo en los POST (cabecera X-CSRF-TOKEN)",
+          "const m = pm.response.text().match(/name=\"_csrf\" value=\"([^\"]+)\"/);",
+          "if (m) { pm.collectionVariables.set(\"csrf\", m[1]); }"
+        ]
+      }
+    }
+  ],
   "variable": [
     {
       "key": "maxMs",
@@ -13,6 +26,10 @@
     {
       "key": "archivo",
       "value": "prueba-postman.txt"
+    },
+    {
+      "key": "csrf",
+      "value": ""
     }
   ],
   "item": [
@@ -109,7 +126,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/login",
               "host": [
@@ -159,7 +182,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/login",
               "host": [
@@ -251,7 +280,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/crear-grupo-usuario",
               "host": [
@@ -302,7 +337,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/subir-archivo-real",
               "host": [
@@ -425,7 +466,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/crear-carpeta",
               "host": [
@@ -656,7 +703,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/grupo/subir-archivo",
               "host": [
@@ -753,7 +806,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/grupo/agregar-miembro",
               "host": [
@@ -804,7 +863,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/grupo/quitar-miembro",
               "host": [
@@ -855,7 +920,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/grupo/eliminar-archivo",
               "host": [
@@ -906,7 +977,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/eliminar-archivo",
               "host": [
@@ -972,6 +1049,41 @@
       "description": "Funciones exclusivas del rol ADMINISTRADOR.",
       "item": [
         {
+          "name": "Abrir login (obtiene token CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La página trae el token CSRF\", () => pm.expect(pm.collectionVariables.get(\"csrf\")).to.be.ok);",
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
           "name": "Login administrador QA",
           "event": [
             {
@@ -992,7 +1104,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/login",
               "host": [
@@ -1114,7 +1232,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/admin/crear-usuario",
               "host": [
@@ -1170,7 +1294,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/admin/crear-grupo",
               "host": [
@@ -1258,7 +1388,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/admin/powershell",
               "host": [
@@ -1360,6 +1496,41 @@
           "response": []
         },
         {
+          "name": "Abrir login (obtiene token CSRF)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"La página trae el token CSRF\", () => pm.expect(pm.collectionVariables.get(\"csrf\")).to.be.ok);",
+                  "const maxMs = Number(pm.variables.get(\"maxMs\") || 2000);",
+                  "pm.test(\"Responde en menos de \" + maxMs + \" ms\", () => pm.expect(pm.response.responseTime).to.be.below(maxMs));"
+                ]
+              }
+            }
+          ],
+          "protocolProfileBehavior": {
+            "followRedirects": false
+          },
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "login"
+              ]
+            },
+            "description": ""
+          },
+          "response": []
+        },
+        {
           "name": "Login usuario QA (para probar permisos)",
           "event": [
             {
@@ -1380,7 +1551,13 @@
           },
           "request": {
             "method": "POST",
-            "header": [],
+            "header": [
+              {
+                "key": "X-CSRF-TOKEN",
+                "value": "{{csrf}}",
+                "description": "Token CSRF capturado de la última página HTML"
+              }
+            ],
             "url": {
               "raw": "{{baseUrl}}/login",
               "host": [

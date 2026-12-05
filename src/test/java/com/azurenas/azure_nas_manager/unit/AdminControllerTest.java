@@ -58,11 +58,31 @@ class AdminControllerTest {
         when(rolRepo.findByNombre("USUARIO")).thenReturn(Optional.empty());
         when(rolRepo.save(any(Rol.class))).thenAnswer(inv -> inv.getArgument(0));
 
-        controller.crearUsuario("Luis", "luis@test.com", "x");
+        controller.crearUsuario("Luis", "luis@test.com", "Clave#2026");
 
         ArgumentCaptor<Rol> captor = ArgumentCaptor.forClass(Rol.class);
         verify(rolRepo).save(captor.capture());
         assertThat(captor.getValue().getNombre()).isEqualTo("USUARIO");
+    }
+
+    @Test
+    @DisplayName("Crear usuario: rechaza un correo que ya existe")
+    void crearUsuarioRechazaCorreoDuplicado() {
+        when(usuarioRepo.findByCorreo("ana@test.com")).thenReturn(Optional.of(TestData.usuario(5L, "ana@test.com", "USUARIO")));
+
+        String vista = controller.crearUsuario("Ana", "ana@test.com", "Secreta#1");
+
+        assertThat(vista).isEqualTo("redirect:/admin?error=correoDuplicado");
+        verify(usuarioRepo, never()).save(any());
+    }
+
+    @Test
+    @DisplayName("Crear usuario: rechaza contraseñas de menos de 8 caracteres")
+    void crearUsuarioRechazaPasswordCorta() {
+        String vista = controller.crearUsuario("Ana", "ana2@test.com", "123");
+
+        assertThat(vista).isEqualTo("redirect:/admin?error=passwordCorta");
+        verify(usuarioRepo, never()).save(any());
     }
 
     @Test
@@ -119,5 +139,6 @@ class AdminControllerTest {
         ArgumentCaptor<Auditoria> captor = ArgumentCaptor.forClass(Auditoria.class);
         verify(audRepo).save(captor.capture());
         assertThat(captor.getValue().getAccion()).isEqualTo("POWERSHELL");
+        assertThat(captor.getValue().getHash_integridad()).matches("[0-9a-f]{64}");
     }
 }

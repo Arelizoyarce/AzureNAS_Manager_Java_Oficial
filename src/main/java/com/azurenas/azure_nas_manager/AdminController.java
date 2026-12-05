@@ -47,6 +47,12 @@ public class AdminController {
 
     @PostMapping("/admin/crear-usuario")
     public String crearUsuario(@RequestParam String nombres, @RequestParam String correo, @RequestParam String password) {
+        if (usuarioRepo.findByCorreo(correo).isPresent()) {
+            return "redirect:/admin?error=correoDuplicado";
+        }
+        if (password == null || password.length() < 8) {
+            return "redirect:/admin?error=passwordCorta";
+        }
         Usuario u = new Usuario();
         u.setNombres(nombres); u.setApellidos("Apellido"); u.setCorreo(correo);
         u.setPassword_hash(encoder.encode(password)); u.setFecha_creacion(LocalDateTime.now()); u.setEstado(true);
@@ -136,7 +142,8 @@ public class AdminController {
     private void log(String mod, String acc, String desc) {
         Auditoria a = new Auditoria(); 
         a.setModulo(mod); a.setAccion(acc); a.setDescripcion(desc);
-        a.setIp_usuario("127.0.0.1"); a.setFecha(LocalDateTime.now()); 
+        a.setIp_usuario(AuditoriaUtil.ipCliente()); a.setFecha(LocalDateTime.now());
+        a.setHash_integridad(AuditoriaUtil.sha256(mod + acc + desc + a.getFecha().toString()));
         audRepo.save(a);
     }
 }

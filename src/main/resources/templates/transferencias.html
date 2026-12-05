@@ -37,7 +37,7 @@
         <div class="dropzone">
             <i class="fas fa-cloud-upload-alt fa-3x text-primary mb-3"></i>
             <h5>Selecciona un archivo de tu PC</h5>
-            <form action="/subir-archivo-real" method="POST" enctype="multipart/form-data">
+            <form th:action="@{/subir-archivo-real}" method="POST" enctype="multipart/form-data">
                 <input type="file" name="archivo" class="form-control mb-3" style="max-width: 400px; margin: 0 auto;" required>
                 <button type="submit" class="btn btn-primary" style="background-color: #0b3d91;">Subir a Azure</button>
             </form>

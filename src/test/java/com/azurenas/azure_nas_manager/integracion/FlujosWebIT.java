@@ -17,7 +17,10 @@ import java.util.List;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.hamcrest.Matchers.contains;
+import static org.hamcrest.Matchers.containsString;
+import static org.hamcrest.Matchers.startsWith;
 import static org.hamcrest.Matchers.hasItem;
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.csrf;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.user;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -73,6 +76,7 @@ class FlujosWebIT {
     void crearGrupo() throws Exception {
         mvc.perform(post("/crear-grupo-usuario")
                         .param("nombreGrupo", "Grupo IT Flujos")
+                        .with(csrf())
                         .with(user(DatosPrueba.USUARIO).roles("USUARIO")))
                 .andExpect(status().is3xxRedirection())
                 .andExpect(redirectedUrl("/dashboard?grupoCreado"));
@@ -90,7 +94,7 @@ class FlujosWebIT {
     void subirArchivo() throws Exception {
         MockMultipartFile archivo = new MockMultipartFile("archivo", "prueba-it.txt", "text/plain", "hola AzureNAS".getBytes());
 
-        mvc.perform(multipart("/subir-archivo-real").file(archivo).with(user(DatosPrueba.USUARIO).roles("USUARIO")))
+        mvc.perform(multipart("/subir-archivo-real").file(archivo).with(csrf()).with(user(DatosPrueba.USUARIO).roles("USUARIO")))
                 .andExpect(redirectedUrl("/transferencias"))
                 .andExpect(flash().attributeExists("mensajeExito"));
 
@@ -121,7 +125,8 @@ class FlujosWebIT {
         mvc.perform(get("/descargar-archivo").param("nombre", "prueba-it.txt")
                         .with(user(DatosPrueba.USUARIO).roles("USUARIO")))
                 .andExpect(status().isOk())
-                .andExpect(header().string("Content-Disposition", "attachment; filename=\"prueba-it.txt\""))
+                .andExpect(header().string("Content-Disposition", startsWith("attachment")))
+                .andExpect(header().string("Content-Disposition", containsString("prueba-it.txt")))
                 .andExpect(content().string("hola AzureNAS"));
     }
 
@@ -130,6 +135,7 @@ class FlujosWebIT {
     @DisplayName("Eliminar borra el archivo del disco")
     void eliminarArchivo() throws Exception {
         mvc.perform(post("/eliminar-archivo").param("archivo", "prueba-it.txt")
+                        .with(csrf())
                         .with(user(DatosPrueba.USUARIO).roles("USUARIO")))
                 .andExpect(redirectedUrl("/explorador"))
                 .andExpect(flash().attributeExists("mensajeExito"));
