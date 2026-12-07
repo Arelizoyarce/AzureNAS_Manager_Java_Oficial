@@ -38,3 +38,7 @@ build/
 uploads/
 reports/
 *.jtl
+
+### Logs y respaldos generados ###
+logs/
+backups/
