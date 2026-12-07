@@ -42,3 +42,4 @@ reports/
 ### Logs y respaldos generados ###
 logs/
 backups/
+jmeter.tgz

@@ -51,6 +51,7 @@ jobs:
     name: Sistema (Postman), rendimiento (JMeter) y seguridad (ZAP)
     needs: unitarias-integracion
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     services:
       mysql:
         image: mysql:8.0
@@ -123,7 +124,10 @@ jobs:
 
       - name: JMeter - prueba de carga (modo humo)
         run: |
-          curl -sSL "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz" | tar xz
+          # Con reintentos y tiempo máximo: archive.apache.org a veces responde muy lento
+          curl -sSL --retry 3 --retry-delay 5 --connect-timeout 20 --max-time 240 \
+            -o jmeter.tgz "https://archive.apache.org/dist/jmeter/binaries/apache-jmeter-${JMETER_VERSION}.tgz"
+          tar xzf jmeter.tgz
           mkdir -p reports/jmeter
           ./apache-jmeter-${JMETER_VERSION}/bin/jmeter -n \
             -t tests/jmeter/00-carga-completa.jmx \
