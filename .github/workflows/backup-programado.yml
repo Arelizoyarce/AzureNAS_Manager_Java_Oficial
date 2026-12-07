@@ -1,0 +1,54 @@
+name: Backup programado y chequeo de salud
+
+on:
+  schedule:
+    - cron: '0 7 * * *'      # 07:00 UTC = 02:00 hora de Lima, todos los días
+    - cron: '*/30 * * * *'   # chequeo de salud cada 30 minutos
+  workflow_dispatch:         # permite ejecutarlo manualmente para la demo
+
+jobs:
+  backup:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '0 7 * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Instalar cliente MySQL
+        run: sudo apt-get update && sudo apt-get install -y mysql-client
+      - name: Ejecutar respaldo
+        env:
+          DB_HOST: ${{ secrets.DB_HOST }}
+          DB_PORT: ${{ secrets.DB_PORT }}
+          DB_USERNAME: ${{ secrets.DB_USERNAME }}
+          DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
+          DB_NAME: ${{ secrets.DB_NAME }}
+          BACKUP_DIR: backups
+          UPLOADS_DIR: uploads
+        run: ./scripts/backup.sh
+      # El repositorio es público: los artefactos los puede descargar cualquier usuario de GitHub.
+      # Por eso el respaldo se cifra (AES-256) antes de subirlo; sin la clave no se puede leer.
+      - name: Cifrar respaldo
+        env:
+          BACKUP_PASSPHRASE: ${{ secrets.BACKUP_PASSPHRASE }}
+        run: |
+          test -n "$BACKUP_PASSPHRASE" || { echo "Falta el secreto BACKUP_PASSPHRASE"; exit 1; }
+          for f in backups/*.sql.gz backups/uploads_*.tar.gz; do
+            [ -f "$f" ] || continue
+            openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:BACKUP_PASSPHRASE -in "$f" -out "$f.enc"
+            rm -f "$f" "$f.sha256"
+          done
+      - name: Guardar respaldo cifrado como artefacto (30 días)
+        uses: actions/upload-artifact@v4
+        with:
+          name: backup-${{ github.run_id }}
+          path: backups/*.enc
+          retention-days: 30
+
+  salud:
+    if: github.event_name == 'workflow_dispatch' || github.event.schedule == '*/30 * * * *'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Chequear /actuator/health en Render
+        env:
+          APP_URL: https://azurenas-manager.onrender.com
+        run: ./scripts/healthcheck.sh

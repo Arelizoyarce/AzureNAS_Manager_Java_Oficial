@@ -7,7 +7,7 @@ services:
     runtime: docker
     plan: free
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /login
+    healthCheckPath: /actuator/health
     # El despliegue lo dispara el pipeline de GitHub Actions SOLO si pasan las pruebas.
     autoDeploy: false
     envVars:
@@ -19,3 +19,8 @@ services:
         sync: false
       - key: SHOW_SQL
         value: "false"
+      # Usuario técnico que consulta /actuator/prometheus (ver docs/PLAN_MONITOREO.md)
+      - key: MONITOR_USER
+        value: monitor
+      - key: MONITOR_PASSWORD
+        sync: false

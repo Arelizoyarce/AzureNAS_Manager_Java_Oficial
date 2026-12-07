@@ -9,7 +9,7 @@ RUN mvn -B -q -DskipTests package
 # ---------- Etapa 2: imagen liviana solo con el JRE ----------
 FROM eclipse-temurin:17-jre
 WORKDIR /app
-RUN useradd --system --create-home azurenas && mkdir -p /app/uploads && chown -R azurenas /app
+RUN useradd --system --create-home azurenas && mkdir -p /app/uploads /app/logs && chown -R azurenas /app
 COPY --from=build /app/target/*.jar app.jar
 USER azurenas
 ENV JAVA_TOOL_OPTIONS="-XX:MaxRAMPercentage=75"

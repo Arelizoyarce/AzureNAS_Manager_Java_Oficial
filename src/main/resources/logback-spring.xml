@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <!-- Variables configurables por entorno (Render / Docker / local) -->
+    <springProperty scope="context" name="LOG_DIR" source="app.log.dir" defaultValue="logs"/>
+    <springProperty scope="context" name="APP_LEVEL" source="app.log.level" defaultValue="INFO"/>
+
+    <!-- Formato estructurado clave=valor, fácil de filtrar con grep o cargar en Grafana Loki -->
+    <property name="PATRON"
+              value="fecha=%d{yyyy-MM-dd'T'HH:mm:ss.SSSXXX} nivel=%-5level hilo=%thread logger=%logger{30} requestId=%X{requestId:-na} usuario=%X{usuario:-na} | %msg%n"/>
+
+    <appender name="CONSOLA" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder><pattern>${PATRON}</pattern></encoder>
+    </appender>
+
+    <!-- Todos los logs, rotación diaria, 14 días y tope de 500 MB -->
+    <appender name="ARCHIVO" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/azurenas.log</file>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/azurenas.%d{yyyy-MM-dd}.log.gz</fileNamePattern>
+            <maxHistory>14</maxHistory>
+            <totalSizeCap>500MB</totalSizeCap>
+        </rollingPolicy>
+        <encoder><pattern>${PATRON}</pattern></encoder>
+    </appender>
+
+    <!-- Solo WARN y ERROR: lo que revisa el administrador primero -->
+    <appender name="ERRORES" class="ch.qos.logback.core.rolling.RollingFileAppender">
+        <file>${LOG_DIR}/azurenas-errores.log</file>
+        <filter class="ch.qos.logback.classic.filter.ThresholdFilter"><level>WARN</level></filter>
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <fileNamePattern>${LOG_DIR}/azurenas-errores.%d{yyyy-MM-dd}.log.gz</fileNamePattern>
+            <maxHistory>30</maxHistory>
+        </rollingPolicy>
+        <encoder><pattern>${PATRON}</pattern></encoder>
+    </appender>
+
+    <logger name="com.azurenas" level="${APP_LEVEL}"/>
+    <logger name="http.access" level="INFO"/>
+    <logger name="security.auth" level="INFO"/>
+    <logger name="org.hibernate.SQL" level="WARN"/>
+
+    <root level="INFO">
+        <appender-ref ref="CONSOLA"/>
+        <appender-ref ref="ARCHIVO"/>
+        <appender-ref ref="ERRORES"/>
+    </root>
+</configuration>
